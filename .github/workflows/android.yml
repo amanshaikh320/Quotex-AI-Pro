@@ -20,10 +20,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
-
       - name: Extract Project
         run: |
           unzip -o QuotexAIPro.zip -d project
-          find project -
+          echo "Project extracted"
+
+      - name: Build APK
+        run: |
+          chmod +x $(find project -name gradlew | head -1)
+          cd "$(dirname "$(find "$GITHUB_WORKSPACE/project" -name gradlew | head -1)")"
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Quotex-AI-Pro-APK
+          path: project/**/build/outputs/apk/debug/*.apk
